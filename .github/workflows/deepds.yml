@@ -35,11 +35,13 @@ jobs:
             libwayland-dev:armhf \
             libxkbcommon-dev:armhf
 
-      - name: Build
+      - name: Fix SDL2 headers and build
         env:
-          CPATH: /usr/include/libdecor-0
           PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig
-        run: bash build.sh
+        run: |
+          export CPATH="$PWD/upstream/nds/sdl2/include:/usr/include/libdecor-0"
+          sed -i 's|-I/usr/include/SDL2|-I'"$PWD"'/upstream/nds/sdl2/include -I/usr/include/SDL2|g' build.sh
+          bash build.sh
 
       - uses: actions/upload-artifact@v4
         with:
