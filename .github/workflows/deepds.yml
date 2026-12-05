@@ -1,0 +1,21 @@
+name: DeepDS Next 1.0 ARM32
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          dpkg --add-architecture armhf
+          apt-get update
+          apt-get install -y build-essential gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf binutils-arm-linux-gnueabihf autoconf automake libtool pkg-config git libsdl2-dev:armhf libsdl2-image-dev:armhf libsdl2-ttf-dev:armhf libegl-dev:armhf libgles-dev:armhf libjson-c-dev:armhf libasound2-dev:armhf
+      - name: Build
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeepDS-Next-1.0-GA36
+          path: out/
