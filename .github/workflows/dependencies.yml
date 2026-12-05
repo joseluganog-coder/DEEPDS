@@ -1,0 +1,31 @@
+
+name: DeepDS Runtime Fix
+
+on: workflow_dispatch
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+
+    steps:
+      - name: Download ARM32 libraries
+        run: |
+          dpkg --add-architecture armhf
+          apt-get update
+          mkdir -p packages extracted
+          cd packages
+          apt-get download libjson-c5:armhf
+          for f in *.deb; do
+            dpkg-deb -x "$f" ../extracted
+          done
+
+      - name: Prepare files
+        run: |
+          mkdir -p out/ROOTFS/opt/deepds-next/lib
+          cp -L extracted/usr/lib/arm-linux-gnueabihf/libjson-c.so.5 out/ROOTFS/opt/deepds-next/lib/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeepDS-Runtime-Fix
+          path: out/
